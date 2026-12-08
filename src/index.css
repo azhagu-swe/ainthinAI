@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+/*
+ * Semantic design tokens. Tailwind v4 turns each --color-* entry into
+ * utilities (bg-surface, text-ink-muted, border-line, ...). Components should
+ * use these instead of arbitrary hex values so themes and palette changes
+ * stay in one place.
+ */
+@theme {
+  --color-surface: #F7F3EA;
+  --color-surface-elevated: #FAF7F1;
+  --color-surface-folio: #EFE9DC;
+  --color-line: #DDD4C3;
+  --color-line-strong: #C6BAA4;
+  --color-divider: #E6DEC9;
+  --color-ink: #1F1B17;
+  --color-ink-muted: #5E554B;
+  --color-accent: #8C3B1F;
+  --color-accent-hover: #712D16;
+  --color-on-accent: #FAF7F1;
+  --color-on-accent-soft: #F7E8D8;
+  --color-danger: #9E2A2B;
+  --color-success: #2F664A;
+}
+
+:root {
+  /* Layout metrics shared between the drawers and the floating dock. */
+  --drawer-left-width: 28rem;
+  --drawer-right-width: 32rem;
+
+  /* Type families. */
+  --font-display: "Cormorant Garamond", "Noto Serif Tamil", Georgia, serif;
+  --font-tamil-serif: "Noto Serif Tamil", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion tokens: one rhythm for every transition in the app. */
+  --ease-archival: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-drawer: 240ms;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+@layer base {
+  /* Buttons are interactive: give them a pointer cursor everywhere. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.font-tamil-serif {
+  font-family: var(--font-tamil-serif);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Custom subtle archival scrollbars inside drawers & tables */
+.archival-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.archival-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.archival-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(94, 85, 75, 0.25);
+  border-radius: 3px;
+}
+.archival-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(94, 85, 75, 0.45);
+}
+
+/* Entry motion for overlays. Exit stays instant so focus restoration is
+ * never delayed; every animation collapses under prefers-reduced-motion. */
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes drawer-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.drawer-scrim {
+  animation: scrim-in var(--duration-base) var(--ease-archival);
+}
+
+.drawer-panel {
+  animation: sheet-in var(--duration-drawer) var(--ease-archival);
+}
+
+.toast-item {
+  animation: toast-in var(--duration-base) var(--ease-archival);
+}
+
+@media (min-width: 768px) {
+  .drawer-panel[data-side="left"] {
+    animation-name: drawer-in-left;
+  }
+  .drawer-panel[data-side="right"] {
+    animation-name: drawer-in-right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
