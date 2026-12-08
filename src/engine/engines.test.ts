@@ -16,6 +16,7 @@ import {
 } from './graphAnalytics';
 import { getJustIntonationFrequencies } from './panAudio';
 import { parseUrlState, serializeUrlState } from './urlState';
+import { resolveNodeId } from '../hooks/useExplorerState';
 
 test('Poetic Linter: entire flagship corpus passes with zero errors', () => {
   const report = lintCorpus(FLAGSHIP_POEMS);
@@ -189,4 +190,15 @@ test('URL State bridge omits default values from serialized URLs', () => {
     time: 'auto',
     panel: 'none',
   });
+});
+
+test('URL State & Node Resolution reject prototype keys and oversized node IDs', () => {
+  for (const dangerous of ['constructor', '__proto__', 'prototype', 'toString']) {
+    assert.equal(resolveNodeId(dangerous), null);
+  }
+  assert.equal(parseUrlState('?node=constructor').node, null);
+  assert.equal(parseUrlState('?node=__proto__').node, null);
+  assert.equal(parseUrlState(`?node=${'a'.repeat(200)}`).node, null);
+  assert.equal(parseUrlState('?node=kuruntokai-003').node, 'kuruntokai-003');
+  assert.equal(resolveNodeId('kuruntokai-003'), 'kuruntokai-003');
 });

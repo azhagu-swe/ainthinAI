@@ -41,6 +41,22 @@ const VALID_PANELS = new Set<DrawerMode>([
   'settings',
 ]);
 
+const VALID_NODE_ID_RE = /^[a-z0-9][a-z0-9_-]{0,127}$/i;
+
+function sanitizeNodeParam(raw: string | null): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!VALID_NODE_ID_RE.test(trimmed)) return null;
+  if (
+    trimmed === '__proto__' ||
+    trimmed === 'constructor' ||
+    trimmed === 'prototype'
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
 export function parseUrlState(search: string): UrlExplorerState {
   const params = new URLSearchParams(search);
   const rawView = params.get('view') as ViewMode | null;
@@ -48,11 +64,11 @@ export function parseUrlState(search: string): UrlExplorerState {
   const rawLens = params.get('lens') as GraphLens | null;
   const rawTime = params.get('time') as (SirupoluthuId | 'auto') | null;
   const rawPanel = params.get('panel') as DrawerMode | null;
-  const rawNode = params.get('node');
+  const node = sanitizeNodeParam(params.get('node'));
 
   return {
     view: rawView && VALID_VIEWS.has(rawView) ? rawView : 'map',
-    node: rawNode && rawNode.trim().length > 0 ? rawNode.trim() : null,
+    node,
     era: rawEra && VALID_ERAS.has(rawEra) ? rawEra : 'early-sangam',
     lens: rawLens && VALID_LENSES.has(rawLens) ? rawLens : 'literal',
     time: rawTime && VALID_TIMES.has(rawTime) ? rawTime : 'auto',

@@ -3,42 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#F7F3E8" />
-    <script>
-      (function () {
-        try {
-          var key = 'ainthinai.theme';
-          var pref = window.localStorage.getItem(key);
-          var isValid =
-            pref === 'light' ||
-            pref === 'dark' ||
-            pref === 'paper' ||
-            pref === 'abyss';
-          var resolved = isValid
-            ? pref
-            : window.matchMedia &&
-                window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'dark'
-              : 'paper';
-          var colors = {
-            light: '#FFFFFF',
-            dark: '#111318',
-            paper: '#F7F3E8',
-            abyss: '#04070D',
-          };
-          var root = document.documentElement;
-          root.dataset.theme = resolved;
-          root.dataset.themePreference = isValid ? pref : 'system';
-          root.style.colorScheme =
-            resolved === 'dark' || resolved === 'abyss' ? 'dark' : 'light';
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', colors[resolved]);
-        } catch (e) {
-          document.documentElement.dataset.theme = 'paper';
-          document.documentElement.style.colorScheme = 'light';
-        }
-      })();
-    </script>
+    <script src="%BASE_URL%theme-init.js"></script>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F7F3EA'/%3E%3Cpolygon points='8,2 14,13.5 2,13.5' fill='%238C3B1F'/%3E%3C/svg%3E"

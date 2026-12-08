@@ -281,8 +281,7 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       renderer.domElement.style.width = '100%';
       renderer.domElement.style.height = '100%';
       renderer.domElement.setAttribute('aria-hidden', 'true');
-      container.innerHTML = '';
-      container.appendChild(renderer.domElement);
+      container.replaceChildren(renderer.domElement);
 
       const initialPalette = getSceneTheme(propsRef.current.theme);
       const scene = new THREE.Scene();

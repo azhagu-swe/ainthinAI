@@ -219,13 +219,15 @@ export function buildSearchIndex(): SearchDocument[] {
 
 export const SEARCH_INDEX = buildSearchIndex();
 
+const MAX_SEARCH_QUERY_LENGTH = 256;
+
 export function searchCorpus(
   query: string,
   filterType: GraphNodeType | 'all' = 'all',
   docs: SearchDocument[] = SEARCH_INDEX,
   limit = 24,
 ): SearchResult[] {
-  const trimmed = query.trim();
+  const trimmed = query.trim().slice(0, MAX_SEARCH_QUERY_LENGTH);
   const filteredDocs =
     filterType === 'all' ? docs : docs.filter((d) => d.type === filterType);
 
@@ -243,8 +245,9 @@ export function searchCorpus(
   // Resolve any canonical taxonomy aliases
   const aliasBoostIds = new Set<string>();
   for (const qt of queryTokens) {
-    const resolved = ALIAS_DICTIONARY[qt];
-    if (resolved) aliasBoostIds.add(resolved);
+    if (Object.hasOwn(ALIAS_DICTIONARY, qt)) {
+      aliasBoostIds.add(ALIAS_DICTIONARY[qt]);
+    }
   }
 
   const foldedTitle = (d: SearchDocument) =>

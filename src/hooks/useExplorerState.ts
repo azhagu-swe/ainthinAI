@@ -71,9 +71,9 @@ export function resolveThinaiForNode(nodeId: string | null): ThinaiId | null {
   return null;
 }
 
-function resolveNodeId(raw: string | null): string | null {
-  // Reject stale/unknown deep links instead of leaving a dead selection.
-  return raw && KNOWLEDGE_GRAPH.nodeMap[raw] ? raw : null;
+export function resolveNodeId(raw: string | null): string | null {
+  // Reject prototype-inherited keys and unknown deep links instead of leaving a dead selection.
+  return raw && Object.hasOwn(KNOWLEDGE_GRAPH.nodeMap, raw) ? raw : null;
 }
 
 function createInitialState(): ExplorerState {

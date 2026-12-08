@@ -48,7 +48,9 @@ export class ErrorBoundary extends Component<
             {this.props.region ?? 'This view'} failed to render
           </h2>
           <p className="mt-2 text-sm text-ink-muted">
-            {error.message || 'An unexpected error occurred.'}
+            {import.meta.env.DEV && error.message
+              ? error.message
+              : 'An unexpected rendering error occurred. Try reloading this view.'}
           </p>
           <button
             type="button"

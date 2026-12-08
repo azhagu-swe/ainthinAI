@@ -1551,7 +1551,7 @@ function seededOffset(seed: string, scale: number): [number, number, number] {
 export function buildKnowledgeGraph(): KnowledgeGraphData {
   const nodes: GraphNode[] = [];
   const edges: GraphEdge[] = [];
-  const nodeMap: Record<string, GraphNode> = {};
+  const nodeMap: Record<string, GraphNode> = Object.create(null);
 
   const addNode = (node: GraphNode) => {
     nodes.push(node);
@@ -1813,18 +1813,18 @@ export function buildKnowledgeGraph(): KnowledgeGraphData {
 
 export const KNOWLEDGE_GRAPH = buildKnowledgeGraph();
 
-export const POEM_MAP: Record<string, PoemRecord> = Object.fromEntries(
-  FLAGSHIP_POEMS.map((p) => [p.id, p]),
-);
-export const PLACE_MAP = Object.fromEntries(
-  SANGAM_GAZETTEER.map((p) => [p.id, p]),
-);
-export const KARU_MAP = Object.fromEntries(
-  KARUPPORUL_CATALOG.map((k) => [k.id, k]),
-);
-export const POET_MAP = Object.fromEntries(
-  POETS_CATALOG.map((p) => [p.id, p]),
-);
-export const PATRON_MAP = Object.fromEntries(
-  PATRONS_CATALOG.map((p) => [p.id, p]),
-);
+function indexById<T extends { id: string }>(
+  items: readonly T[],
+): Record<string, T> {
+  const map: Record<string, T> = Object.create(null);
+  for (const item of items) {
+    map[item.id] = item;
+  }
+  return map;
+}
+
+export const POEM_MAP: Record<string, PoemRecord> = indexById(FLAGSHIP_POEMS);
+export const PLACE_MAP = indexById(SANGAM_GAZETTEER);
+export const KARU_MAP = indexById(KARUPPORUL_CATALOG);
+export const POET_MAP = indexById(POETS_CATALOG);
+export const PATRON_MAP = indexById(PATRONS_CATALOG);

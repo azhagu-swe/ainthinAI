@@ -12,12 +12,40 @@ function resolveBasePath(): string {
   return `${raw.replace(/\/+$/, '')}/`;
 }
 
+const PRODUCTION_CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 export default defineConfig(() => {
   return {
     base: resolveBasePath(),
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'inject-production-csp',
+        apply: 'build',
+        transformIndexHtml() {
+          return [
+            {
+              tag: 'meta',
+              attrs: {
+                'http-equiv': 'Content-Security-Policy',
+                content: PRODUCTION_CSP,
+              },
+              injectTo: 'head-prepend',
+            },
+          ];
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -43,6 +71,7 @@ export default defineConfig(() => {
       },
     },
     build: {
+      sourcemap: false,
       rollupOptions: {
         output: {
           // Keep the heavy 3D/runtime libraries in their own cacheable chunks.
