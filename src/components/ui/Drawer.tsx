@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { cx } from './cx';
 
 export interface DrawerProps {
@@ -59,6 +60,7 @@ export function Drawer({
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const titleId = useId();
+  const { t } = useI18n();
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -135,7 +137,7 @@ export function Drawer({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="drawer-scrim absolute inset-0 bg-ink/25"
+        className="drawer-scrim absolute inset-0 bg-[var(--scrim-backdrop)]"
       />
       <aside
         id={id}
@@ -145,7 +147,7 @@ export function Drawer({
         aria-labelledby={titleId}
         data-side={side}
         className={cx(
-          'drawer-panel absolute flex flex-col border-line bg-surface-elevated shadow-xl',
+          'drawer-panel absolute flex flex-col border-line bg-surface-elevated shadow-[var(--shadow-drawer)]',
           // Mobile: bottom sheet
           'inset-x-0 bottom-0 top-auto max-h-[85dvh] rounded-t-xl border-t',
           // Desktop: full-height side panel below the top bar
@@ -178,7 +180,7 @@ export function Drawer({
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close panel"
+            aria-label={t('common.closePanel')}
             className="flex h-11 w-11 shrink-0 items-center justify-center border border-line bg-surface-elevated text-ink transition-colors hover:border-accent active:translate-y-px"
           >
             <X className="h-4 w-4" aria-hidden="true" />

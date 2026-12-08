@@ -1,4 +1,4 @@
-import { PURAM_COLOR, TOLKAPPIYAM_MATRIX } from '../data/tolkappiyamMatrix';
+import { TOLKAPPIYAM_MATRIX } from '../data/tolkappiyamMatrix';
 import type { ShapeGlyph, ThinaiId } from '../data/types';
 
 interface ThinaiGlyphProps {
@@ -6,6 +6,15 @@ interface ThinaiGlyphProps {
   size?: number;
   className?: string;
 }
+
+const THINAI_COLOR_VARS: Record<ThinaiId | 'puram', string> = {
+  kurinji: 'var(--thinai-kurinji)',
+  mullai: 'var(--thinai-mullai)',
+  marutam: 'var(--thinai-marutam)',
+  neytal: 'var(--thinai-neytal)',
+  palai: 'var(--thinai-palai)',
+  puram: 'var(--thinai-puram)',
+};
 
 /**
  * WCAG 2.2 SC 1.4.1 non-color shape encoding paired with each Thinai palette:
@@ -19,8 +28,7 @@ export function ThinaiGlyph({
 }: ThinaiGlyphProps) {
   const glyph: ShapeGlyph =
     thinai === 'puram' ? 'crest' : TOLKAPPIYAM_MATRIX[thinai].glyph;
-  const color =
-    thinai === 'puram' ? PURAM_COLOR : TOLKAPPIYAM_MATRIX[thinai].color;
+  const color = THINAI_COLOR_VARS[thinai];
 
   return (
     <svg

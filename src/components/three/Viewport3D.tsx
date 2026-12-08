@@ -21,8 +21,10 @@ import type {
   ThinaiId,
 } from '../../data/types';
 import { latLngToWorld, sampleTerrainElevation } from '../../engine/terrainMath';
+import { useI18n } from '../../i18n';
+import { useTheme } from '../../theme';
 import { buildKnowledgeGraphScene, type GraphSceneBundle } from './graphBuilder';
-import { SCENE_COLORS } from './sceneTheme';
+import { getSceneTheme } from './sceneTheme';
 import {
   buildTamilakamTerrainScene,
   type TerrainSceneBundle,
@@ -99,7 +101,9 @@ const _fwdVec = new THREE.Vector3();
 const _skyColor = new THREE.Color();
 const _keyColor = new THREE.Color();
 const _hemiColor = new THREE.Color();
-const _archivalWash = new THREE.Color(SCENE_COLORS.archivalWash);
+const _hemiGroundColor = new THREE.Color();
+const _rimColor = new THREE.Color();
+const _archivalWash = new THREE.Color();
 
 /** Avoid a React re-render when camera motion projects to the same labels. */
 function labelsEqual(a: ProjectedLabel[], b: ProjectedLabel[]): boolean {
@@ -134,6 +138,8 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
     ref,
   ) {
     const mountRef = useRef<HTMLDivElement | null>(null);
+    const { t } = useI18n();
+    const { resolvedTheme } = useTheme();
     const [contextLost, setContextLost] = useState(false);
     const [webglUnavailable, setWebglUnavailable] = useState(false);
     const [ready, setReady] = useState(false);
@@ -151,6 +157,7 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       timeOverride,
       selectedNodeId,
       highlightedPathIds,
+      theme: resolvedTheme,
     });
     propsRef.current = {
       mode,
@@ -160,6 +167,7 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       timeOverride,
       selectedNodeId,
       highlightedPathIds,
+      theme: resolvedTheme,
     };
 
     const engineRef = useRef<{
@@ -276,10 +284,11 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
+      const initialPalette = getSceneTheme(propsRef.current.theme);
       const scene = new THREE.Scene();
-      const fog = new THREE.FogExp2(SCENE_COLORS.fogBase, 0.0082);
+      const fog = new THREE.FogExp2(initialPalette.fogBase, 0.0082);
       scene.fog = fog;
-      scene.background = new THREE.Color(SCENE_COLORS.fogBase);
+      scene.background = new THREE.Color(initialPalette.fogBase);
 
       // Studio PBR reflection environment on every device
       const pmrem = new THREE.PMREMGenerator(renderer);
@@ -300,10 +309,14 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       controls.update();
 
       // Warm/Cool 3-point atmospheric lighting
-      const hemiLight = new THREE.HemisphereLight(SCENE_COLORS.hemiSky, SCENE_COLORS.hemiGround, 0.85);
+      const hemiLight = new THREE.HemisphereLight(
+        initialPalette.hemiSky,
+        initialPalette.hemiGround,
+        0.85,
+      );
       scene.add(hemiLight);
 
-      const keyLight = new THREE.DirectionalLight(SCENE_COLORS.warmKey, 1.85);
+      const keyLight = new THREE.DirectionalLight(initialPalette.warmKey, 1.85);
       keyLight.position.set(18, 26, 12);
       keyLight.castShadow = !isSoftwareGl;
       keyLight.shadow.mapSize.set(1024, 1024);
@@ -318,7 +331,7 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       keyLight.shadow.normalBias = 0.02;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(SCENE_COLORS.coolRim, 0.48);
+      const rimLight = new THREE.DirectionalLight(initialPalette.coolRim, 0.48);
       rimLight.position.set(-20, 14, -18);
       scene.add(rimLight);
 
@@ -540,46 +553,66 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       };
 
       const applyAtmosphere = () => {
-        const { activeThinai: tId, timeOverride: tOver, mode: currentMode } =
-          propsRef.current;
+        const {
+          activeThinai: tId,
+          timeOverride: tOver,
+          mode: currentMode,
+          theme: activeTheme,
+        } = propsRef.current;
+        const palette = getSceneTheme(activeTheme);
         const thinaiAtmos = TOLKAPPIYAM_MATRIX[tId].atmosphere;
         const timeSpec = tOver !== 'auto' ? SIRUPOLUTHU_MATRIX[tOver] : null;
 
+        _archivalWash.set(palette.archivalWash);
+
         const baseBg =
           currentMode === 'graph'
-            ? SCENE_COLORS.graphBackground
+            ? palette.graphBackground
             : timeSpec
               ? timeSpec.skyHorizon
               : thinaiAtmos.skyHorizon;
         const fogCol =
           currentMode === 'graph'
-            ? SCENE_COLORS.graphBackground
+            ? palette.graphBackground
             : timeSpec
               ? timeSpec.fogColor
               : thinaiAtmos.fogColor;
 
         _skyColor.set(baseBg);
-        // Keep archival readability warm and balanced
+        // Blend terrain atmosphere with active theme wash for cohesive readability
         if (currentMode === 'map') {
-          _skyColor.lerp(_archivalWash, 0.28);
+          _skyColor.lerp(_archivalWash, palette.washWeightMap);
         }
         (scene.background as THREE.Color).copy(_skyColor);
-        fog.color.set(fogCol).lerp(_archivalWash, currentMode === 'graph' ? 0.85 : 0.25);
+        fog.color
+          .set(fogCol)
+          .lerp(
+            _archivalWash,
+            currentMode === 'graph' ? 0.88 : palette.fogWeightMap,
+          );
         fog.density = currentMode === 'graph' ? 0.0055 : thinaiAtmos.fogDensity;
 
         _keyColor.set(timeSpec ? timeSpec.keyLightColor : thinaiAtmos.keyLightColor);
+        if (palette.isDark) {
+          _keyColor.lerp(_rimColor.set(palette.warmKey), 0.35);
+        }
         keyLight.color.copy(_keyColor);
-        keyLight.intensity = timeSpec
-          ? timeSpec.keyLightIntensity
-          : thinaiAtmos.keyLightIntensity;
+        keyLight.intensity =
+          (timeSpec ? timeSpec.keyLightIntensity : thinaiAtmos.keyLightIntensity) *
+          (palette.isDark ? 0.88 : 1.0);
         const sunDir = timeSpec ? timeSpec.sunDirection : thinaiAtmos.sunDirection;
         keyLight.position.set(sunDir[0], sunDir[1], sunDir[2]);
 
         _hemiColor.set(timeSpec ? timeSpec.hemiSkyColor : thinaiAtmos.hemiSkyColor);
+        if (palette.isDark) {
+          _hemiColor.lerp(_rimColor.set(palette.hemiSky), 0.45);
+        }
         hemiLight.color.copy(_hemiColor);
+        hemiLight.groundColor.copy(_hemiGroundColor.set(palette.hemiGround));
         hemiLight.intensity = timeSpec
           ? timeSpec.hemiIntensity
           : thinaiAtmos.hemiIntensity;
+        rimLight.color.set(palette.coolRim);
 
         requestRender();
       };
@@ -599,9 +632,11 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
             eng.terrainBundle = buildTamilakamTerrainScene(
               propsRef.current.era,
               renderer.capabilities.getMaxAnisotropy(),
+              propsRef.current.theme,
             );
             scene.add(eng.terrainBundle.root);
           }
+          eng.terrainBundle.updateTheme(propsRef.current.theme);
           eng.terrainBundle.highlightSelected(propsRef.current.selectedNodeId);
         } else {
           if (eng.terrainBundle) {
@@ -610,9 +645,10 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
             eng.terrainBundle = null;
           }
           if (!eng.graphBundle) {
-            eng.graphBundle = buildKnowledgeGraphScene();
+            eng.graphBundle = buildKnowledgeGraphScene(propsRef.current.theme);
             scene.add(eng.graphBundle.root);
           }
+          eng.graphBundle.updateTheme(propsRef.current.theme);
           eng.graphBundle.updateLens(
             propsRef.current.lens,
             propsRef.current.selectedNodeId,
@@ -873,10 +909,14 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
       }
     }, [era]);
 
-    // React to Atmosphere (Thinai + Sirupoluthu)
+    // React to Atmosphere (Thinai + Sirupoluthu + UI Theme)
     useEffect(() => {
-      engineRef.current?.applyAtmosphere();
-    }, [activeThinai, timeOverride]);
+      const eng = engineRef.current;
+      if (!eng) return;
+      eng.graphBundle?.updateTheme(resolvedTheme);
+      eng.terrainBundle?.updateTheme(resolvedTheme);
+      eng.applyAtmosphere();
+    }, [activeThinai, timeOverride, resolvedTheme]);
 
     // React to Lens, Selected Node, and Highlighted Shortest Path
     useEffect(() => {
@@ -900,14 +940,14 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
         <div
           className="flex h-full w-full items-center justify-center bg-surface-folio p-8 text-center"
           role="region"
-          aria-label="3D Viewport Fallback"
+          aria-label={t('errors.viewportRegion')}
         >
           <div className="max-w-md border border-line bg-surface p-6">
             <h2 className="font-display text-2xl font-semibold text-ink">
-              WebGL2 Renderer Unavailable
+              {t('errors.webglTitle')}
             </h2>
             <p className="mt-2 text-sm text-ink-muted">
-              Switch to the Archive Table view in the bottom bar to explore every Sangam poem, verified site, and poetic rule in an accessible 2D catalog.
+              {t('errors.webglBody')}
             </p>
           </div>
         </div>
@@ -937,7 +977,7 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
               }}
               className={`pointer-events-auto absolute left-0 top-0 whitespace-nowrap border px-2 py-0.5 text-left transition-colors ${
                 item.isSelected
-                  ? 'z-20 border-accent bg-accent text-on-accent shadow-sm'
+                  ? 'z-20 border-accent bg-accent text-on-accent shadow-[var(--shadow-card)]'
                   : 'border-line-strong bg-surface-elevated/95 text-ink hover:border-accent'
               }`}
               aria-label={`Inspect ${item.label}`}
@@ -969,7 +1009,7 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
                 aria-hidden="true"
                 className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-accent"
               />
-              Building 3D scene…
+              {t('errors.buildingScene')}
             </div>
           </div>
         )}
@@ -977,7 +1017,7 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
         {/* Hover Tooltip */}
         {hovered && (
           <div
-            className="pointer-events-none absolute z-20 max-w-xs border border-line-strong bg-surface-elevated px-3 py-2 shadow-sm"
+            className="pointer-events-none absolute z-20 max-w-xs border border-line-strong bg-surface-elevated px-3 py-2 shadow-[var(--shadow-card)]"
             style={{
               left: Math.min(hovered.x + 14, window.innerWidth - 280),
               top: Math.max(hovered.y - 68, 72),
@@ -1003,10 +1043,10 @@ const Viewport3DImpl = forwardRef<Viewport3DHandle, Viewport3DProps>(
           >
             <div className="max-w-sm border border-line-strong bg-surface-elevated p-5 text-center">
               <p className="font-display text-xl font-semibold text-ink">
-                Restoring WebGL2 Context
+                {t('errors.contextLostTitle')}
               </p>
               <p className="mt-1 text-xs text-ink-muted">
-                Single-context graphics memory is resetting cleanly. Your selected node and URL state remain preserved.
+                {t('errors.contextLostBody')}
               </p>
             </div>
           </div>

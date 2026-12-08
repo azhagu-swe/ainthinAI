@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { POLITY_SPHERES, SANGAM_GAZETTEER } from '../../data/gazetteer';
 import { TOLKAPPIYAM_MATRIX } from '../../data/tolkappiyamMatrix';
 import type { EraMode, PlaceRecord, ThinaiId } from '../../data/types';
+import type { ThemeId } from '../../theme';
+import { getSceneTheme } from './sceneTheme';
 import {
   classifyTerrainBiome,
   getCoastSignedDistance,
@@ -33,6 +35,7 @@ export interface TerrainSceneBundle {
   polityGroup: THREE.Group;
   updateEra: (era: EraMode) => void;
   highlightSelected: (selectedId: string | null) => void;
+  updateTheme: (theme: ThemeId) => void;
   dispose: () => void;
 }
 
@@ -223,7 +226,10 @@ function buildEastCoastRibbon(era: EraMode, colorHex: string): THREE.Line {
 export function buildTamilakamTerrainScene(
   initialEra: EraMode,
   maxAnisotropy: number,
+  initialTheme: ThemeId = 'paper',
 ): TerrainSceneBundle {
+  let palette = getSceneTheme(initialTheme);
+  let lastSelectedId: string | null = null;
   const root = new THREE.Group();
   root.name = 'TamilakamTerrainRoot';
 
@@ -261,7 +267,7 @@ export function buildTamilakamTerrainScene(
   const oceanGeom = new THREE.PlaneGeometry(TERRAIN_WORLD_WIDTH * 4.5, TERRAIN_WORLD_DEPTH * 4.5);
   oceanGeom.rotateX(-Math.PI / 2);
   const oceanMat = new THREE.MeshStandardMaterial({
-    color: '#2F5C73',
+    color: palette.oceanSurface,
     roughness: 0.28,
     metalness: 0.18,
     bumpMap: bumpTex,
@@ -457,6 +463,7 @@ export function buildTamilakamTerrainScene(
   };
 
   const highlightSelected = (selectedId: string | null) => {
+    lastSelectedId = selectedId;
     for (const m of markers) {
       const isSelected = m.place.id === selectedId;
       m.group.scale.setScalar(isSelected ? 1.38 : 1.0);
@@ -464,9 +471,17 @@ export function buildTamilakamTerrainScene(
       const mat = m.beaconRing.material as THREE.MeshBasicMaterial;
       mat.opacity = isSelected ? 0.95 : 0.55;
       mat.color.set(
-        isSelected ? '#8C3B1F' : TOLKAPPIYAM_MATRIX[m.place.thinai].color,
+        isSelected
+          ? palette.selection
+          : palette.thinaiColors[m.place.thinai],
       );
     }
+  };
+
+  const updateTheme = (theme: ThemeId) => {
+    palette = getSceneTheme(theme);
+    oceanMat.color.set(palette.oceanSurface);
+    highlightSelected(lastSelectedId);
   };
 
   updateEra(initialEra);
@@ -516,6 +531,7 @@ export function buildTamilakamTerrainScene(
     polityGroup,
     updateEra,
     highlightSelected,
+    updateTheme,
     dispose,
   };
 }

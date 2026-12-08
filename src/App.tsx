@@ -14,6 +14,7 @@ import { BottomDock } from './components/BottomDock';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LinterDrawer } from './components/LinterDrawer';
 import { SearchDrawer } from './components/SearchDrawer';
+import { SettingsDrawer } from './components/SettingsDrawer';
 import type { Viewport3DHandle } from './components/three/Viewport3D';
 import { TopBar } from './components/TopBar';
 import { VerseDrawer } from './components/VerseDrawer';
@@ -22,6 +23,7 @@ import { FLAGSHIP_POEMS, PLACE_MAP, POEM_MAP } from './data/corpus';
 import { PanSoundscapeEngine } from './engine/panAudio';
 import { lintCorpus } from './engine/poeticLinter';
 import { useExplorerState } from './hooks/useExplorerState';
+import { useI18n } from './i18n';
 
 // The Three.js viewport (and its heavy vendor chunk) only loads when a 3D view
 // is actually rendered; archive-table and text-folio visitors skip it entirely.
@@ -35,6 +37,7 @@ const APP_TITLE =
   'Ainthinai — 3D Sangam Literary Atlas & Knowledge Graph';
 
 function ViewportSkeleton() {
+  const { t } = useI18n();
   return (
     <div
       role="status"
@@ -46,7 +49,7 @@ function ViewportSkeleton() {
           aria-hidden="true"
           className="h-4 w-4 animate-spin rounded-full border-2 border-line-strong border-t-accent"
         />
-        Loading 3D explorer…
+        {t('errors.loading3d')}
       </div>
     </div>
   );
@@ -55,6 +58,7 @@ function ViewportSkeleton() {
 export default function App() {
   const { state, actions } = useExplorerState();
   const pushToast = useToast();
+  const { t } = useI18n();
 
   // Audio state (muted by default per WCAG 1.4.2)
   const audioRef = useRef<PanSoundscapeEngine | null>(null);
@@ -142,12 +146,9 @@ export default function App() {
     const started = await engine.start(state.activeThinai);
     setAudioPlaying(started);
     if (!started) {
-      pushToast(
-        'Audio could not start. Check browser audio permissions and try again.',
-        'error',
-      );
+      pushToast(t('errors.audioStart'), 'error');
     }
-  }, [audioPlaying, state.activeThinai, pushToast]);
+  }, [audioPlaying, state.activeThinai, pushToast, t]);
 
   const handleChangeVolume = useCallback((volume: number) => {
     setAudioVolume(volume);
@@ -258,6 +259,9 @@ export default function App() {
               onPluckSwara={handlePluckSwara}
               onClose={() => actions.openDrawer('none')}
             />
+          )}
+          {state.activeDrawer === 'settings' && (
+            <SettingsDrawer onClose={() => actions.openDrawer('none')} />
           )}
 
           {/* One modal surface at a time: the folio yields to a scholarly panel. */}

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { FLAGSHIP_POEMS, POEM_MAP } from '../data/corpus';
 import type { LintReport, PoemRecord } from '../data/types';
 import { lintPoem } from '../engine/poeticLinter';
+import { useI18n } from '../i18n';
 import { Drawer } from './ui/Drawer';
 
 interface LinterDrawerProps {
@@ -16,6 +17,7 @@ export function LinterDrawer({
   onClose,
   onSelectPoem,
 }: LinterDrawerProps) {
+  const { t, tp } = useI18n();
   const [sandboxPoemId, setSandboxPoemId] = useState<string>('kuruntokai-003');
   const [injectDeityInUllurai, setInjectDeityInUllurai] = useState(false);
   const [mismatchUriporul, setMismatchUriporul] = useState(false);
@@ -72,8 +74,8 @@ export function LinterDrawer({
   return (
     <Drawer
       id="drawer-linter"
-      title="Tolkāppiyam Poetic Linter"
-      subtitle="Akattiṇaiyiyal 14–15, 21, 50 · Purattiṇaiyiyal · Provenance Gates"
+      title={t('linter.title')}
+      subtitle={t('linter.subtitle')}
       onClose={onClose}
       className="md:max-w-md"
     >
@@ -81,32 +83,32 @@ export function LinterDrawer({
         {/* Corpus Summary */}
         <section>
           <h3 className="text-xs font-semibold text-ink-muted">
-            Flagship Corpus Audit
+            {t('linter.corpusAudit')}
           </h3>
           <div className="mt-2 grid grid-cols-2 divide-x divide-line border border-line bg-surface text-center sm:grid-cols-4">
             <div className="py-2.5">
               <div className="font-mono-tabular text-lg font-semibold text-success">
                 {report.passedCount}/{report.totalPoems}
               </div>
-              <div className="text-xs text-ink-muted">Verified</div>
+              <div className="text-xs text-ink-muted">{t('linter.verified')}</div>
             </div>
             <div className="py-2.5">
               <div className="font-mono-tabular text-lg font-semibold text-danger">
                 {report.errorCount}
               </div>
-              <div className="text-xs text-ink-muted">Errors</div>
+              <div className="text-xs text-ink-muted">{t('linter.errors')}</div>
             </div>
             <div className="border-t border-line py-2.5 sm:border-t-0">
               <div className="font-mono-tabular text-lg font-semibold text-accent">
                 {report.warningCount}
               </div>
-              <div className="text-xs text-ink-muted">Warnings</div>
+              <div className="text-xs text-ink-muted">{t('linter.warnings')}</div>
             </div>
             <div className="border-t border-line py-2.5 sm:border-t-0">
               <div className="font-mono-tabular text-lg font-semibold text-ink">
                 {report.infoCount}
               </div>
-              <div className="text-xs text-ink-muted">Mayakkam Notes</div>
+              <div className="text-xs text-ink-muted">{t('linter.mayakkamNotes')}</div>
             </div>
           </div>
 
@@ -137,10 +139,10 @@ export function LinterDrawer({
         {/* Interactive Rule Sandbox */}
         <section className="border-t border-line pt-5">
           <h3 className="text-xs font-semibold text-ink-muted">
-            Interactive Grammatical Rule Sandbox
+            {t('linter.sandboxTitle')}
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            Toggle classical rule mutations below to inspect live Tolkāppiyam validation diagnostics.
+            {t('linter.sandboxDescription')}
           </p>
 
           <div className="mt-3">
@@ -148,7 +150,7 @@ export function LinterDrawer({
               htmlFor="linter-poem-select"
               className="block text-xs font-medium text-ink"
             >
-              Base Poem Fixture
+              {t('linter.basePoem')}
             </label>
             <select
               id="linter-poem-select"
@@ -174,7 +176,7 @@ export function LinterDrawer({
               />
               <span>
                 <strong className="block text-ink">
-                  Place Deity (Cēyōṉ) inside Uḷḷuṟai
+                  {t('linter.deity')}
                 </strong>
                 <span className="text-ink-muted">
                   Tests Akattiṇaiyiyal 50 non-deity Uḷḷuṟai rule
@@ -191,7 +193,7 @@ export function LinterDrawer({
               />
               <span>
                 <strong className="block text-ink">
-                  Blend Uripporuḷ across Tiṇai (e.g. Kuriñci + Ūṭal)
+                  {t('linter.blend')}
                 </strong>
                 <span className="text-ink-muted">
                   Tests Akattiṇaiyiyal 15 Uripporuḷ prohibition
@@ -209,7 +211,7 @@ export function LinterDrawer({
                 />
                 <span>
                   <strong className="block text-ink">
-                    Declare Nambi Akapporuḷ v. 251 Override
+                    {t('linter.nambi')}
                   </strong>
                   <span className="text-ink-muted">
                     Permits commentarial Uripporuḷ blending as documented info
@@ -227,7 +229,7 @@ export function LinterDrawer({
               />
               <span>
                 <strong className="block text-ink">
-                  Merge two physical lands (Nilam)
+                  {t('linter.merge')}
                 </strong>
                 <span className="text-ink-muted">
                   Tests Akattiṇaiyiyal 14 physical land prohibition
@@ -244,7 +246,7 @@ export function LinterDrawer({
               />
               <span>
                 <strong className="block text-ink">
-                  Set translation license to “© All Rights Reserved”
+                  {t('linter.license')}
                 </strong>
                 <span className="text-ink-muted">
                   Tests copyright-safe corpus ingestion gate
@@ -266,8 +268,7 @@ export function LinterDrawer({
                     aria-hidden="true"
                   />
                   <span className="text-danger">
-                    Build Blocked ({sandboxErrors.length}{' '}
-                    {sandboxErrors.length === 1 ? 'Error' : 'Errors'})
+                    {tp('linter.blocked', sandboxErrors.length)}
                   </span>
                 </>
               ) : (
@@ -277,7 +278,7 @@ export function LinterDrawer({
                     aria-hidden="true"
                   />
                   <span className="text-success">
-                    Sandbox Fixture Passes CI Linter
+                    {t('linter.passes')}
                   </span>
                 </>
               )}

@@ -52,7 +52,7 @@ export type ShapeGlyph = 'peak' | 'leaf' | 'field' | 'wave' | 'arid' | 'crest';
 export type ViewMode = 'map' | 'graph' | 'table';
 export type EraMode = 'early-sangam' | 'modern';
 export type GraphLens = 'literal' | 'ullurai' | 'iraicchi' | 'resonance';
-export type DrawerMode = 'none' | 'search' | 'linter' | 'analytics' | 'audio';
+export type DrawerMode = 'none' | 'search' | 'linter' | 'analytics' | 'audio' | 'settings';
 
 export type KarupporulCategory =
   | 'deity'

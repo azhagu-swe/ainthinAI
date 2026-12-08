@@ -7,6 +7,7 @@ import {
 import type { ThinaiId } from '../data/types';
 import { TamilText } from './TamilText';
 import { ThinaiGlyph } from './ThinaiGlyph';
+import { useI18n } from '../i18n';
 import { Drawer } from './ui/Drawer';
 
 interface AudioDrawerProps {
@@ -36,14 +37,15 @@ export function AudioDrawer({
   onPluckSwara,
   onClose,
 }: AudioDrawerProps) {
+  const { t } = useI18n();
   const thinaiEntry = TOLKAPPIYAM_MATRIX[activeThinai];
   const { pan } = thinaiEntry;
 
   return (
     <Drawer
       id="drawer-audio"
-      title="Acoustic Paṇ Soundscape"
-      subtitle="Web Audio Just-Intonation Yāḻ synthesis · Muted by default"
+      title={t('audio.title')}
+      subtitle={t('audio.subtitle')}
       onClose={onClose}
       className="md:max-w-md"
     >
@@ -66,19 +68,19 @@ export function AudioDrawer({
               aria-pressed={playing}
               className={`flex min-h-[40px] items-center gap-2 px-4 text-xs font-medium transition-colors active:translate-y-px ${
                 playing
-                  ? 'bg-ink text-on-accent hover:opacity-90'
+                  ? 'bg-ink text-on-ink hover:opacity-90'
                   : 'bg-accent text-on-accent hover:bg-accent-hover'
               }`}
             >
               {playing ? (
                 <>
                   <VolumeX className="h-4 w-4" aria-hidden="true" />
-                  <span>Stop Soundscape</span>
+                  <span>{t('audio.stop')}</span>
                 </>
               ) : (
                 <>
                   <Volume2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Start Soundscape</span>
+                  <span>{t('audio.start')}</span>
                 </>
               )}
             </button>
@@ -87,7 +89,7 @@ export function AudioDrawer({
           <div className="mt-4 space-y-3">
             <div>
               <div className="flex justify-between text-xs text-ink-muted">
-                <label htmlFor="audio-volume">Master Volume</label>
+                <label htmlFor="audio-volume">{t('audio.masterVolume')}</label>
                 <span className="font-mono-tabular">
                   {Math.round(volume * 100)}%
                 </span>
@@ -114,7 +116,7 @@ export function AudioDrawer({
                   }
                   className="h-4 w-4 accent-accent"
                 />
-                <span>Sa–Pa Drone</span>
+                <span>{t('audio.drone')}</span>
               </label>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
@@ -125,7 +127,7 @@ export function AudioDrawer({
                   }
                   className="h-4 w-4 accent-accent"
                 />
-                <span>Modal Yāḻ Plucks</span>
+                <span>{t('audio.plucks')}</span>
               </label>
             </div>
           </div>
@@ -134,7 +136,7 @@ export function AudioDrawer({
         {/* Switch Active Thinai Mode */}
         <section>
           <h3 className="text-xs font-semibold text-ink-muted">
-            Select Sangam Paṇ Scale
+            {t('audio.selectScale')}
           </h3>
           <div className="mt-2 grid grid-cols-1 gap-1.5">
             {THINAI_ORDER.map((tId) => {
@@ -168,9 +170,9 @@ export function AudioDrawer({
         <section className="border-t border-line pt-4">
           <div className="flex items-baseline justify-between">
             <h3 className="text-xs font-semibold text-ink-muted">
-              Just-Intonation Yāḻ Strings (Sa = {SA_BASE_HZ} Hz)
+              {t('audio.strings', { hz: SA_BASE_HZ })}
             </h3>
-            <span className="text-xs text-ink-muted">Click to pluck</span>
+            <span className="text-xs text-ink-muted">{t('audio.clickToPluck')}</span>
           </div>
           <div className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-7">
             {pan.swaras.map((swara, idx) => (
@@ -194,12 +196,10 @@ export function AudioDrawer({
         {/* Transparent Musicological Lineage Note */}
         <section className="border-t border-line pt-4 text-xs leading-relaxed text-ink-muted">
           <h3 className="font-semibold text-ink">
-            Musicological Scale Lineage
+            {t('audio.lineage')}
           </h3>
           <p className="mt-1">{pan.lineageNote}</p>
-          <p className="mt-2 text-xs">
-            Synthesized natively in the browser using rational Just-Intonation intervals (e.g., Pa = 3/2 = 392.4 Hz) to ensure zero iOS Safari Ogg decode errors.
-          </p>
+          <p className="mt-2 text-xs">{t('audio.synthNote')}</p>
         </section>
       </div>
     </Drawer>

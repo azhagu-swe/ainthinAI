@@ -8,6 +8,7 @@ import {
 } from '../data/tolkappiyamMatrix';
 import type { CorpusDivision, ThinaiId } from '../data/types';
 import { foldSearchTerm } from '../engine/bilingualSearch';
+import { useI18n } from '../i18n';
 import { ThinaiGlyph } from './ThinaiGlyph';
 import { SegmentedControl } from './ui/SegmentedControl';
 
@@ -20,6 +21,7 @@ export function ArchiveTableView({
   selectedNodeId,
   onSelectNode,
 }: ArchiveTableViewProps) {
+  const { t, tp, locale } = useI18n();
   const [tab, setTab] = useState<'poems' | 'places'>('poems');
   const [divisionFilter, setDivisionFilter] = useState<'all' | CorpusDivision>(
     'all',
@@ -58,30 +60,32 @@ export function ArchiveTableView({
 
   return (
     <section
-      aria-label="WCAG 2.2 AA Accessible Archive Table"
+      aria-label={t('table.title')}
       className="flex h-full w-full flex-col bg-surface px-4 pb-24 pt-6 md:px-10"
     >
       <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
           <div>
             <h1 className="font-display text-3xl font-semibold text-ink">
-              Sangam Literary &amp; Gazetteer Archive
+              {t('table.title')}
             </h1>
             <p className="mt-1 text-sm text-ink-muted">
-              Keyboard-accessible catalog of all flagship Akam &amp; Puram verses and 12 verified Ancient Tamilakam sites.
+              {t('table.subtitle')}
             </p>
           </div>
 
           <SegmentedControl
-            ariaLabel="Archive table dataset"
+            ariaLabel={t('table.dataset')}
             value={tab}
             onChange={setTab}
             tone="accent"
             items={[
-              { id: 'poems', label: `Poems (${FLAGSHIP_POEMS.length})` },
+              { id: 'poems', label: tp('table.tabPoems', FLAGSHIP_POEMS.length) },
               {
                 id: 'places',
-                label: `LPF Gazetteer (${SANGAM_GAZETTEER.length})`,
+                label: t('table.tabPlaces', {
+                  count: SANGAM_GAZETTEER.length,
+                }),
               },
             ]}
           />
@@ -92,12 +96,12 @@ export function ArchiveTableView({
           <div className="flex flex-wrap items-center gap-2">
             {tab === 'poems' && (
               <SegmentedControl
-                ariaLabel="Filter by corpus division"
+                ariaLabel={t('table.filterDivision')}
                 value={divisionFilter}
                 onChange={setDivisionFilter}
                 size="sm"
                 items={[
-                  { id: 'all', label: 'All' },
+                  { id: 'all', label: t('common.all') },
                   { id: 'akam', label: 'Akam' },
                   { id: 'puram', label: 'Puram' },
                 ]}
@@ -105,16 +109,19 @@ export function ArchiveTableView({
             )}
 
             <SegmentedControl
-              ariaLabel="Filter by Thinai"
+              ariaLabel={t('table.filterThinai')}
               value={thinaiFilter}
               onChange={setThinaiFilter}
               size="sm"
               wrap
               items={[
-                { id: 'all', label: 'All Tiṇai' },
+                { id: 'all', label: t('table.allThinai') },
                 ...THINAI_ORDER.map((tId) => ({
                   id: tId,
-                  label: TOLKAPPIYAM_MATRIX[tId].name,
+                  label:
+                    locale === 'ta'
+                      ? TOLKAPPIYAM_MATRIX[tId].tamilName
+                      : TOLKAPPIYAM_MATRIX[tId].name,
                   icon: <ThinaiGlyph thinai={tId} size={11} />,
                 })),
               ]}
@@ -123,25 +130,27 @@ export function ArchiveTableView({
 
           <div className="w-full sm:w-64">
             <label htmlFor="archive-filter-input" className="sr-only">
-              Filter archive rows
+              {t('table.filterLabel')}
             </label>
             <input
               id="archive-filter-input"
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter table..."
+              placeholder={t('table.filterPlaceholder')}
               className="min-h-[44px] w-full border border-line-strong bg-surface-elevated px-3 text-xs text-ink transition-colors focus:border-accent sm:min-h-[38px]"
             />
           </div>
         </div>
 
         <p aria-live="polite" className="mt-3 text-xs text-ink-muted">
-          Showing {rowCount}{' '}
-          {tab === 'poems'
-            ? `verse${rowCount === 1 ? '' : 's'}`
-            : `site${rowCount === 1 ? '' : 's'}`}
-          {query.trim() ? ` matching “${query.trim()}”` : ''}
+          {tp(
+            tab === 'poems' ? 'table.showingPoems' : 'table.showingPlaces',
+            rowCount,
+          )}
+          {query.trim()
+            ? ` ${t('table.matching', { query: query.trim() })}`
+            : ''}
         </p>
 
         {/* Scroll-contained table area with a sticky header */}
@@ -154,12 +163,12 @@ export function ArchiveTableView({
               </caption>
               <thead className="sticky top-0 z-10 bg-surface-folio text-ink-muted shadow-[0_1px_0_0_var(--color-line)]">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Anthology &amp; Verse</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Division &amp; Tiṇai</th>
-                  <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">Poet</th>
-                  <th scope="col" className="hidden px-4 py-3 font-semibold md:table-cell">Attested Place</th>
-                  <th scope="col" className="hidden px-4 py-3 font-semibold lg:table-cell">Subtext</th>
-                  <th scope="col" className="hidden px-4 py-3 font-semibold lg:table-cell">License</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t('table.colAnthology')}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t('table.colDivision')}</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">{t('table.colPoet')}</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold md:table-cell">{t('table.colPlace')}</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold lg:table-cell">{t('table.colSubtext')}</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold lg:table-cell">{t('table.colLicense')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-divider">
@@ -209,24 +218,24 @@ export function ArchiveTableView({
                         </div>
                       </td>
                       <td className="hidden px-4 py-3 text-ink sm:table-cell">
-                        {POET_MAP[poem.poetId]?.name ?? 'Unknown'}
+                        {POET_MAP[poem.poetId]?.name ?? t('table.unknown')}
                       </td>
                       <td className="hidden px-4 py-3 text-ink-muted md:table-cell">
                         {poem.attestedPlaces.length > 0
                           ? poem.attestedPlaces
                               .map((pid) => PLACE_MAP[pid]?.label.split(' (')[0])
                               .join(', ')
-                          : 'Unattested (Archetypal only)'}
+                          : t('table.unattestedArchetypal')}
                       </td>
                       <td className="hidden px-4 py-3 text-ink-muted lg:table-cell">
                         {poem.ullurai
                           ? 'Uḷḷuṟai'
                           : poem.iraicchi
                             ? 'Iṟaicchi'
-                            : 'Direct'}
+                            : t('table.direct')}
                       </td>
                       <td className="hidden px-4 py-3 font-mono-tabular text-xs text-ink-muted lg:table-cell">
-                        CC BY 4.0 / PD
+                        {t('table.licenseValue')}
                       </td>
                     </tr>
                   );
@@ -237,8 +246,7 @@ export function ArchiveTableView({
                       colSpan={6}
                       className="px-4 py-8 text-center text-xs text-ink-muted"
                     >
-                      No poems match these filters. Try clearing the search or
-                      choosing a different Tiṇai.
+                      {t('table.noPoems')}
                     </td>
                   </tr>
                 )}
@@ -252,11 +260,11 @@ export function ArchiveTableView({
               </caption>
               <thead className="sticky top-0 z-10 bg-surface-folio text-ink-muted shadow-[0_1px_0_0_var(--color-line)]">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Site &amp; Toponyms</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Dynasty &amp; Tiṇai</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Verified Coords</th>
-                  <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">Elevation</th>
-                  <th scope="col" className="hidden px-4 py-3 font-semibold md:table-cell">Certainty</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t('table.colSite')}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t('table.colDynasty')}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{t('table.colCoords')}</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">{t('table.colElevation')}</th>
+                  <th scope="col" className="hidden px-4 py-3 font-semibold md:table-cell">{t('table.colCertainty')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-divider">
@@ -299,7 +307,7 @@ export function ArchiveTableView({
                       colSpan={5}
                       className="px-4 py-8 text-center text-xs text-ink-muted"
                     >
-                      No gazetteer sites match these filters.
+                      {t('table.noPlaces')}
                     </td>
                   </tr>
                 )}

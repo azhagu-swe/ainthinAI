@@ -17,6 +17,7 @@ import type {
   ThinaiId,
   ViewMode,
 } from '../data/types';
+import { useI18n } from '../i18n';
 import { TamilText } from './TamilText';
 import { ThinaiGlyph } from './ThinaiGlyph';
 import { Drawer } from './ui/Drawer';
@@ -40,6 +41,7 @@ export function VerseDrawer({
   onChangeLens,
   lintByPoem,
 }: VerseDrawerProps) {
+  const { t } = useI18n();
   if (!selectedNodeId) return null;
 
   const poem = POEM_MAP[selectedNodeId];
@@ -226,7 +228,7 @@ export function VerseDrawer({
                 className="flex min-h-[38px] items-center gap-1.5 border border-line-strong bg-surface px-3 text-xs font-medium text-ink hover:border-accent"
               >
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Frame on 3D Map</span>
+                <span>{t('folio.frameMap')}</span>
               </button>
               <button
                 type="button"
@@ -234,7 +236,7 @@ export function VerseDrawer({
                 className="flex min-h-[38px] items-center gap-1.5 border border-line-strong bg-surface px-3 text-xs font-medium text-ink hover:border-accent"
               >
                 <Network className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Inspect in 3D Graph</span>
+                <span>{t('folio.inspectGraph')}</span>
               </button>
             </div>
 

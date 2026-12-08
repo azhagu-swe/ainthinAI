@@ -54,7 +54,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             className={cx(
-              'toast-item pointer-events-auto max-w-md border px-3.5 py-2 text-xs shadow-sm',
+              'toast-item pointer-events-auto max-w-md border px-3.5 py-2 text-xs shadow-[var(--shadow-card)]',
               TONE_CLASSES[toast.tone],
             )}
           >

@@ -38,6 +38,7 @@ const VALID_PANELS = new Set<DrawerMode>([
   'linter',
   'analytics',
   'audio',
+  'settings',
 ]);
 
 export function parseUrlState(search: string): UrlExplorerState {

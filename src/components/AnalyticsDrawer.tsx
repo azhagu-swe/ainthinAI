@@ -8,6 +8,7 @@ import {
   getTopCentralityHubs,
 } from '../engine/graphAnalytics';
 import { ThinaiGlyph } from './ThinaiGlyph';
+import { useI18n } from '../i18n';
 import { Drawer } from './ui/Drawer';
 
 interface AnalyticsDrawerProps {
@@ -23,6 +24,7 @@ export function AnalyticsDrawer({
   onHighlightPath,
   onSwitchToGraph,
 }: AnalyticsDrawerProps) {
+  const { t, tp } = useI18n();
   const [startId, setStartId] = useState('kuruntokai-003');
   const [targetId, setTargetId] = useState('purananuru-109');
 
@@ -45,8 +47,8 @@ export function AnalyticsDrawer({
   return (
     <Drawer
       id="drawer-analytics"
-      title="Corpus Analytics & Paths"
-      subtitle="Shortest-path traversal · 5-bar normalized ecological profiles"
+      title={t('analytics.title')}
+      subtitle={t('analytics.subtitle')}
       onClose={onClose}
       className="md:max-w-md"
     >
@@ -54,7 +56,7 @@ export function AnalyticsDrawer({
         {/* 1. Shortest Path Explorer */}
         <section>
           <h3 className="text-xs font-semibold text-ink-muted">
-            Poetic Network Shortest Path
+            {t('analytics.shortestPath')}
           </h3>
           <div className="mt-2.5 grid grid-cols-1 gap-2">
             <div>
@@ -62,7 +64,7 @@ export function AnalyticsDrawer({
                 htmlFor="path-start"
                 className="block text-xs text-ink-muted"
               >
-                Origin Entity
+                {t('analytics.origin')}
               </label>
               <select
                 id="path-start"
@@ -82,7 +84,7 @@ export function AnalyticsDrawer({
                 htmlFor="path-target"
                 className="block text-xs text-ink-muted"
               >
-                Target Entity
+                {t('analytics.target')}
               </label>
               <select
                 id="path-target"
@@ -104,8 +106,7 @@ export function AnalyticsDrawer({
               <>
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-ink">
-                    Path Found ({pathResult.hops}{' '}
-                    {pathResult.hops === 1 ? 'hop' : 'hops'})
+                    {tp('analytics.pathFound', pathResult.hops)}
                   </span>
                   <button
                     type="button"
@@ -116,7 +117,7 @@ export function AnalyticsDrawer({
                     className="flex items-center gap-1 font-medium text-accent hover:underline"
                   >
                     <Network className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Show in 3D Graph</span>
+                    <span>{t('analytics.showInGraph')}</span>
                   </button>
                 </div>
                 <ol className="mt-2.5 space-y-1.5 text-xs">
@@ -146,7 +147,7 @@ export function AnalyticsDrawer({
               </>
             ) : (
               <p className="text-xs text-ink-muted">
-                No connecting path found between these two entities.
+                {t('analytics.noPath')}
               </p>
             )}
           </div>
@@ -155,10 +156,10 @@ export function AnalyticsDrawer({
         {/* 2. Normalized 5-Bar Horizontal Ecological Profiles per Anthology */}
         <section className="border-t border-line pt-5">
           <h3 className="text-xs font-semibold text-ink-muted">
-            5-Thinai Ecological Profile by Anthology
+            {t('analytics.profileTitle')}
           </h3>
           <p className="mt-1 text-xs text-ink-muted">
-            Normalized horizontal bars compare landscape distributions accurately across books.
+            {t('analytics.profileDescription')}
           </p>
 
           {/* Compact Legend */}
@@ -193,7 +194,7 @@ export function AnalyticsDrawer({
                         key={tId}
                         style={{
                           width: `${pct}%`,
-                          backgroundColor: TOLKAPPIYAM_MATRIX[tId].color,
+                          backgroundColor: `var(--thinai-${tId})`,
                         }}
                         title={`${TOLKAPPIYAM_MATRIX[tId].name}: ${pct}%`}
                       />
@@ -216,7 +217,7 @@ export function AnalyticsDrawer({
         {/* 3. Degree Centrality Hubs */}
         <section className="border-t border-line pt-5">
           <h3 className="text-xs font-semibold text-ink-muted">
-            Highest-Degree Network Hubs
+            {t('analytics.hubs')}
           </h3>
           <div className="mt-2 divide-y divide-divider border-y border-divider">
             {hubs.map(({ node, degree }) => (
@@ -231,7 +232,7 @@ export function AnalyticsDrawer({
                   <span>{node.label}</span>
                 </span>
                 <span className="font-mono-tabular text-ink-muted">
-                  {degree} links
+                  {t('common.links', { count: degree })}
                 </span>
               </button>
             ))}

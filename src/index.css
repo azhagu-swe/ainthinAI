@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
 /*
- * Semantic design tokens. Tailwind v4 turns each --color-* entry into
- * utilities (bg-surface, text-ink-muted, border-line, ...). Components should
- * use these instead of arbitrary hex values so themes and palette changes
- * stay in one place.
+ * Semantic 4-Theme Design Token Layer (light, dark, paper, abyss).
+ * Canonical variables (--bg-*, --text-*, --border-*, --accent-*, --shadow-card)
+ * drive both custom CSS and Tailwind v4 `@theme inline` utility classes.
  */
-@theme {
-  --color-surface: #F7F3EA;
-  --color-surface-elevated: #FAF7F1;
-  --color-surface-folio: #EFE9DC;
-  --color-line: #DDD4C3;
-  --color-line-strong: #C6BAA4;
-  --color-divider: #E6DEC9;
-  --color-ink: #1F1B17;
-  --color-ink-muted: #5E554B;
-  --color-accent: #8C3B1F;
-  --color-accent-hover: #712D16;
-  --color-on-accent: #FAF7F1;
-  --color-on-accent-soft: #F7E8D8;
-  --color-danger: #9E2A2B;
-  --color-success: #2F664A;
+:root,
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg-primary: #F7F3E8;
+  --bg-secondary: #FBF8F1;
+  --bg-elevated: #EFE9D8;
+  --text-primary: #292524;
+  --text-secondary: #44403C;
+  --text-muted: #5E554B;
+  --border-subtle: #DFD6C0;
+  --border-strong: #C6BAA4;
+  --border-divider: #E6DEC9;
+  --accent-primary: #8C3B1F;
+  --accent-hover: #712D16;
+  --accent-subtle: #EFE4D4;
+  --on-accent: #FAF7F1;
+  --on-accent-soft: #F7E8D8;
+  --on-ink: #FAF7F1;
+  --danger-color: #9E2A2B;
+  --success-color: #2F664A;
+  --shadow-card: 0 1px 3px rgba(41, 37, 36, 0.08);
+  --shadow-drawer: 0 20px 44px rgba(41, 37, 36, 0.22);
+  --scrim-backdrop: rgba(41, 37, 36, 0.25);
+  --scrollbar-thumb: rgba(94, 85, 75, 0.25);
+  --scrollbar-thumb-hover: rgba(94, 85, 75, 0.45);
+  --thinai-kurinji: #264653;
+  --thinai-mullai: #2F664A;
+  --thinai-marutam: #A57222;
+  --thinai-neytal: #24637F;
+  --thinai-palai: #A84A28;
+  --thinai-puram: #7A2E4D;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F8FAFC;
+  --bg-elevated: #F1F5F9;
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-divider: #E2E8F0;
+  --accent-primary: #9A3412;
+  --accent-hover: #7C2D12;
+  --accent-subtle: #FFF7ED;
+  --on-accent: #FFFFFF;
+  --on-accent-soft: #FDE8D8;
+  --on-ink: #FFFFFF;
+  --danger-color: #B91C1C;
+  --success-color: #166534;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-drawer: 0 20px 44px rgba(15, 23, 42, 0.16);
+  --scrim-backdrop: rgba(15, 23, 42, 0.28);
+  --scrollbar-thumb: rgba(71, 85, 105, 0.28);
+  --scrollbar-thumb-hover: rgba(71, 85, 105, 0.48);
+  --thinai-kurinji: #1E4E5F;
+  --thinai-mullai: #1E6B43;
+  --thinai-marutam: #A16207;
+  --thinai-neytal: #0369A1;
+  --thinai-palai: #C2410C;
+  --thinai-puram: #9D174D;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #111318;
+  --bg-secondary: #161920;
+  --bg-elevated: #1E222B;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --border-subtle: #2A303C;
+  --border-strong: #3B4252;
+  --border-divider: #252A35;
+  --accent-primary: #EA8C55;
+  --accent-hover: #F3A272;
+  --accent-subtle: #2A1F1A;
+  --on-accent: #111318;
+  --on-accent-soft: #2D1810;
+  --on-ink: #111318;
+  --danger-color: #F87171;
+  --success-color: #4ADE80;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-drawer: 0 20px 50px rgba(0, 0, 0, 0.65);
+  --scrim-backdrop: rgba(4, 7, 13, 0.62);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.25);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.45);
+  --thinai-kurinji: #5BA3B8;
+  --thinai-mullai: #58B380;
+  --thinai-marutam: #E2AC4B;
+  --thinai-neytal: #58AEE0;
+  --thinai-palai: #EA8C55;
+  --thinai-puram: #D4749C;
+}
+
+[data-theme="abyss"] {
+  color-scheme: dark;
+  --bg-primary: #04070D;
+  --bg-secondary: #070B14;
+  --bg-elevated: #0C1220;
+  --text-primary: #E2E8F0;
+  --text-secondary: #B8C4D4;
+  --text-muted: #8899B0;
+  --border-subtle: #182236;
+  --border-strong: #24324D;
+  --border-divider: #141D2E;
+  --accent-primary: #38BDF8;
+  --accent-hover: #7DD3FC;
+  --accent-subtle: #0C2538;
+  --on-accent: #04070D;
+  --on-accent-soft: #0A2233;
+  --on-ink: #04070D;
+  --danger-color: #FB7185;
+  --success-color: #34D399;
+  --shadow-card: 0 0 0 1px rgba(56, 189, 248, 0.12), 0 8px 24px rgba(0, 0, 0, 0.7);
+  --shadow-drawer: 0 0 0 1px rgba(56, 189, 248, 0.14), 0 24px 56px rgba(0, 0, 0, 0.85);
+  --scrim-backdrop: rgba(2, 4, 9, 0.75);
+  --scrollbar-thumb: rgba(136, 153, 176, 0.25);
+  --scrollbar-thumb-hover: rgba(136, 153, 176, 0.45);
+  --thinai-kurinji: #5EEAD4;
+  --thinai-mullai: #4ADE80;
+  --thinai-marutam: #FBBF24;
+  --thinai-neytal: #38BDF8;
+  --thinai-palai: #FB923C;
+  --thinai-puram: #F472B6;
+}
+
+@theme inline {
+  --color-surface: var(--bg-primary);
+  --color-surface-elevated: var(--bg-secondary);
+  --color-surface-folio: var(--bg-elevated);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-divider: var(--border-divider);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-on-accent: var(--on-accent);
+  --color-on-accent-soft: var(--on-accent-soft);
+  --color-on-ink: var(--on-ink);
+  --color-danger: var(--danger-color);
+  --color-success: var(--success-color);
 }
 
 :root {
@@ -48,8 +179,17 @@ body,
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition:
+    background-color var(--duration-base) var(--ease-archival),
+    color var(--duration-base) var(--ease-archival);
+}
+
+select,
+option {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 @layer base {
@@ -69,6 +209,12 @@ body,
   font-family: var(--font-tamil-serif);
 }
 
+/* Tamil has taller ascenders/descenders and wider glyphs than English.
+ * Give Tamil runs extra leading so translations never look cramped. */
+:lang(ta) {
+  line-height: 1.65;
+}
+
 .font-mono-tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -84,6 +230,10 @@ body,
 }
 
 /* Custom subtle archival scrollbars inside drawers & tables */
+.archival-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
 .archival-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -92,11 +242,11 @@ body,
   background: transparent;
 }
 .archival-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(94, 85, 75, 0.25);
+  background-color: var(--scrollbar-thumb);
   border-radius: 3px;
 }
 .archival-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(94, 85, 75, 0.45);
+  background-color: var(--scrollbar-thumb-hover);
 }
 
 /* Entry motion for overlays. Exit stays instant so focus restoration is

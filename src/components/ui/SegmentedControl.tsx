@@ -66,7 +66,7 @@ export function SegmentedControl<T extends string>({
               active
                 ? tone === 'accent'
                   ? 'bg-accent text-on-accent'
-                  : 'bg-ink text-on-accent'
+                  : 'bg-ink text-on-ink'
                 : 'text-ink-muted hover:text-ink',
             )}
           >

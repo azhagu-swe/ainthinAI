@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { KNOWLEDGE_GRAPH } from '../../data/corpus';
-import { PURAM_COLOR, TOLKAPPIYAM_MATRIX } from '../../data/tolkappiyamMatrix';
 import type {
   GraphEdgeType,
   GraphLens,
   GraphNode,
   ShapeGlyph,
 } from '../../data/types';
+import type { ThemeId } from '../../theme';
+import { getSceneTheme, type SceneThemePalette } from './sceneTheme';
 
 export interface GraphSceneBundle {
   root: THREE.Group;
@@ -18,6 +19,7 @@ export interface GraphSceneBundle {
     selectedNodeId: string | null,
     highlightedPathIds?: string[],
   ) => void;
+  updateTheme: (theme: ThemeId) => void;
   getNodeWorldPosition: (nodeId: string) => THREE.Vector3 | null;
   dispose: () => void;
 }
@@ -49,9 +51,12 @@ function createGlyphGeometry(glyph: ShapeGlyph): THREE.BufferGeometry {
   }
 }
 
-function getNodeColorHex(node: GraphNode): string {
-  if (node.thinai === 'puram') return PURAM_COLOR;
-  return TOLKAPPIYAM_MATRIX[node.thinai].color;
+function getNodeColorHex(
+  node: GraphNode,
+  palette: SceneThemePalette,
+): string {
+  if (node.thinai === 'puram') return palette.thinaiColors.puram;
+  return palette.thinaiColors[node.thinai];
 }
 
 function getNodeScale(node: GraphNode): number {
@@ -94,7 +99,14 @@ function edgeMatchesLens(edgeType: GraphEdgeType, lens: GraphLens): boolean {
  * (WCAG SC 1.4.1 non-color encoding) and a single THREE.LineSegments BufferGeometry
  * supporting instant (< 16 ms) Literal / Uḷḷuṟai / Iṟaicchi / Resonance lens swaps.
  */
-export function buildKnowledgeGraphScene(): GraphSceneBundle {
+export function buildKnowledgeGraphScene(
+  initialTheme: ThemeId = 'paper',
+): GraphSceneBundle {
+  let palette = getSceneTheme(initialTheme);
+  let lastLens: GraphLens = 'literal';
+  let lastSelectedId: string | null = null;
+  let lastPathIds: string[] = [];
+
   const root = new THREE.Group();
   root.name = 'AinthinaiGraphRoot';
 
@@ -107,9 +119,9 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
 
   // Subtle architectural compass rings grounding the 3D constellation
   const guideMat = new THREE.LineBasicMaterial({
-    color: '#B5A895',
+    color: palette.compassRing,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.3,
   });
   const guideGeoms: THREE.BufferGeometry[] = [];
   for (const radius of [10, 17]) {
@@ -154,7 +166,7 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
       dummy.scale.setScalar(getNodeScale(node));
       dummy.updateMatrix();
       inst.setMatrixAt(idx, dummy.matrix);
-      color.set(getNodeColorHex(node));
+      color.set(getNodeColorHex(node, palette));
       inst.setColorAt(idx, color);
       nodeToInstance.set(node.id, { mesh: inst, index: idx, node });
     });
@@ -202,7 +214,7 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
   // Selection halo ring
   const haloGeom = new THREE.TorusGeometry(1.15, 0.08, 12, 32);
   const haloMat = new THREE.MeshBasicMaterial({
-    color: '#8C3B1F',
+    color: palette.selection,
     transparent: true,
     opacity: 0.9,
   });
@@ -210,13 +222,13 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
   selectionHalo.visible = false;
   root.add(selectionHalo);
 
-  const cActive = new THREE.Color('#8C3B1F');
-  const cUllurai = new THREE.Color('#B56B24');
-  const cIraicchi = new THREE.Color('#2F664A');
-  const cResonance = new THREE.Color('#24637F');
-  const cLiteral = new THREE.Color('#8D8172');
-  const cMuted = new THREE.Color('#DCD3C4');
-  const cPath = new THREE.Color('#9E2A2B');
+  const cActive = new THREE.Color(palette.edgeActive);
+  const cUllurai = new THREE.Color(palette.edgeUllurai);
+  const cIraicchi = new THREE.Color(palette.edgeIraicchi);
+  const cResonance = new THREE.Color(palette.edgeResonance);
+  const cLiteral = new THREE.Color(palette.edgeLiteral);
+  const cMuted = new THREE.Color(palette.edgeMuted);
+  const cPath = new THREE.Color(palette.edgePath);
   const tmpColor = new THREE.Color();
 
   const updateLens = (
@@ -224,6 +236,9 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
     selectedNodeId: string | null,
     highlightedPathIds: string[] = [],
   ) => {
+    lastLens = lens;
+    lastSelectedId = selectedNodeId;
+    lastPathIds = highlightedPathIds;
     const pathEdgePairs = new Set<string>();
     for (let i = 0; i < highlightedPathIds.length - 1; i++) {
       const pair = [highlightedPathIds[i], highlightedPathIds[i + 1]]
@@ -280,7 +295,13 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
       dummy.updateMatrix();
       info.mesh.setMatrixAt(info.index, dummy.matrix);
 
-      tmpColor.set(isSelected ? '#8C3B1F' : isInPath ? '#B54A28' : getNodeColorHex(info.node));
+      tmpColor.set(
+        isSelected
+          ? palette.selection
+          : isInPath
+            ? palette.pathNode
+            : getNodeColorHex(info.node, palette),
+      );
       info.mesh.setColorAt(info.index, tmpColor);
     }
 
@@ -296,6 +317,20 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
     } else {
       selectionHalo.visible = false;
     }
+  };
+
+  const updateTheme = (theme: ThemeId) => {
+    palette = getSceneTheme(theme);
+    guideMat.color.set(palette.compassRing);
+    haloMat.color.set(palette.selection);
+    cActive.set(palette.edgeActive);
+    cUllurai.set(palette.edgeUllurai);
+    cIraicchi.set(palette.edgeIraicchi);
+    cResonance.set(palette.edgeResonance);
+    cLiteral.set(palette.edgeLiteral);
+    cMuted.set(palette.edgeMuted);
+    cPath.set(palette.edgePath);
+    updateLens(lastLens, lastSelectedId, lastPathIds);
   };
 
   const getNodeWorldPosition = (nodeId: string): THREE.Vector3 | null => {
@@ -325,6 +360,7 @@ export function buildKnowledgeGraphScene(): GraphSceneBundle {
     instanceLookup,
     selectionHalo,
     updateLens,
+    updateTheme,
     getNodeWorldPosition,
     dispose,
   };

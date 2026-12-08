@@ -16,6 +16,7 @@ import {
 import { SIRUPOLUTHU_MATRIX, TOLKAPPIYAM_MATRIX } from '../data/tolkappiyamMatrix';
 import type { GraphLens, SirupoluthuId, ViewMode } from '../data/types';
 import type { ExplorerActions, ExplorerState } from '../hooks/useExplorerState';
+import { useI18n } from '../i18n';
 import { ThinaiGlyph } from './ThinaiGlyph';
 import { TamilText } from './TamilText';
 import { IconButton } from './ui/IconButton';
@@ -33,29 +34,6 @@ interface BottomDockProps {
   onResetView: () => void;
 }
 
-const SIRUPOLUTHU_OPTIONS: { id: SirupoluthuId | 'auto'; label: string }[] = [
-  { id: 'auto', label: 'Auto' },
-  { id: 'vaikarai', label: 'Vaikaṟai' },
-  { id: 'kalai', label: 'Kālai' },
-  { id: 'nanpakal', label: 'Naṇpakal' },
-  { id: 'erpadu', label: 'Eṟpāṭu' },
-  { id: 'malai', label: 'Mālai' },
-  { id: 'yamam', label: 'Yāmam' },
-];
-
-const VIEW_OPTIONS: { id: ViewMode; label: string }[] = [
-  { id: 'map', label: '3D Map' },
-  { id: 'graph', label: '3D Graph' },
-  { id: 'table', label: 'Archive' },
-];
-
-const LENS_OPTIONS: { id: GraphLens; label: string }[] = [
-  { id: 'literal', label: 'Literal' },
-  { id: 'ullurai', label: 'Uḷḷuṟai' },
-  { id: 'iraicchi', label: 'Iṟaicchi' },
-  { id: 'resonance', label: 'Resonance' },
-];
-
 export function BottomDock({
   explorer,
   actions,
@@ -67,6 +45,28 @@ export function BottomDock({
   onResetView,
 }: BottomDockProps) {
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const { t, locale } = useI18n();
+
+  const sirupoluthuOptions: { id: SirupoluthuId | 'auto'; label: string }[] = [
+    { id: 'auto', label: t('common.auto') },
+    { id: 'vaikarai', label: 'Vaikaṟai' },
+    { id: 'kalai', label: 'Kālai' },
+    { id: 'nanpakal', label: 'Naṇpakal' },
+    { id: 'erpadu', label: 'Eṟpāṭu' },
+    { id: 'malai', label: 'Mālai' },
+    { id: 'yamam', label: 'Yāmam' },
+  ];
+  const viewOptions: { id: ViewMode; label: string }[] = [
+    { id: 'map', label: t('dock.viewMap') },
+    { id: 'graph', label: t('dock.viewGraph') },
+    { id: 'table', label: t('dock.viewTable') },
+  ];
+  const lensOptions: { id: GraphLens; label: string }[] = [
+    { id: 'literal', label: t('dock.lensLiteral') },
+    { id: 'ullurai', label: t('dock.lensUllurai') },
+    { id: 'iraicchi', label: t('dock.lensIraicchi') },
+    { id: 'resonance', label: t('dock.lensResonance') },
+  ];
   const thinaiInfo = TOLKAPPIYAM_MATRIX[explorer.activeThinai];
   const activeTimeLabel =
     explorer.timeOverride === 'auto'
@@ -90,18 +90,18 @@ export function BottomDock({
         type="button"
         onClick={actions.toggleDock}
         aria-expanded={!explorer.dockCollapsed}
-        aria-label={explorer.dockCollapsed ? 'Show explorer controls' : 'Hide explorer controls'}
-        className="pointer-events-auto mb-1 flex min-h-[44px] items-center gap-1.5 border border-line-strong bg-surface-elevated px-2.5 py-0.5 text-xs font-medium text-ink shadow-sm transition-colors hover:border-accent hover:text-accent active:translate-y-px md:min-h-[28px]"
+        aria-label={explorer.dockCollapsed ? t('dock.showControls') : t('dock.hideControls')}
+        className="pointer-events-auto mb-1 flex min-h-[44px] items-center gap-1.5 border border-line-strong bg-surface-elevated px-2.5 py-0.5 text-xs font-medium text-ink shadow-[var(--shadow-card)] transition-colors hover:border-accent hover:text-accent active:translate-y-px md:min-h-[28px]"
       >
         {explorer.dockCollapsed ? (
           <>
             <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Show Controls</span>
+            <span>{t('dock.showControls')}</span>
           </>
         ) : (
           <>
             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Hide Controls</span>
+            <span>{t('dock.hideControls')}</span>
           </>
         )}
       </button>
@@ -110,40 +110,40 @@ export function BottomDock({
       {!explorer.dockCollapsed && (
         <div
           role="region"
-          aria-label="Explorer Controls"
-          className="pointer-events-auto w-full max-w-[1060px] border border-line-strong bg-surface-elevated px-2.5 py-2 shadow-sm md:px-3.5"
+          aria-label={t('dock.controls')}
+          className="pointer-events-auto w-full max-w-[1060px] border border-line-strong bg-surface-elevated px-2.5 py-2 shadow-[var(--shadow-card)] md:px-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             {/* Always-visible primary controls */}
             <SegmentedControl
-              ariaLabel="Explorer view mode"
+              ariaLabel={t('dock.viewMode')}
               value={explorer.viewMode}
               onChange={actions.setView}
               tone="accent"
-              items={VIEW_OPTIONS}
+              items={viewOptions}
             />
 
             {explorer.viewMode === 'map' && (
               <SegmentedControl
-                ariaLabel="Paleocoastline Era"
+                ariaLabel={t('dock.era')}
                 value={explorer.era}
                 onChange={actions.setEra}
                 size="sm"
                 items={[
-                  { id: 'early-sangam', label: 'Early Sangam' },
-                  { id: 'modern', label: 'Modern Coast' },
+                  { id: 'early-sangam', label: t('dock.eraEarly') },
+                  { id: 'modern', label: t('dock.eraModern') },
                 ]}
               />
             )}
 
             {explorer.viewMode === 'graph' && (
               <SegmentedControl
-                ariaLabel="Knowledge Graph Lens"
+                ariaLabel={t('dock.lens')}
                 value={explorer.lens}
                 onChange={actions.setLens}
                 size="sm"
                 wrap
-                items={LENS_OPTIONS}
+                items={lensOptions}
               />
             )}
 
@@ -155,7 +155,7 @@ export function BottomDock({
                 className="flex min-h-[44px] items-center gap-1.5 border border-line bg-surface px-2.5 text-xs font-medium text-ink-muted transition-colors hover:border-accent hover:text-ink active:translate-y-px md:min-h-[36px]"
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{showAdvanced ? 'Fewer controls' : 'More controls'}</span>
+                <span>{showAdvanced ? t('dock.fewerControls') : t('dock.moreControls')}</span>
               </button>
             )}
           </div>
@@ -165,13 +165,13 @@ export function BottomDock({
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-divider pt-2">
               <Select
                 id="sirupoluthu-select"
-                label="Sirupoḻutu Time of Day"
+                label={t('dock.timeOfDay')}
                 hideLabel
                 value={explorer.timeOverride}
                 onChange={(value) =>
                   actions.setTime(value as SirupoluthuId | 'auto')
                 }
-                options={SIRUPOLUTHU_OPTIONS.map((option) => ({
+                options={sirupoluthuOptions.map((option) => ({
                   value: option.id,
                   label: option.label,
                 }))}
@@ -180,59 +180,59 @@ export function BottomDock({
 
               <div
                 role="group"
-                aria-label="Camera and node navigation"
+                aria-label={t('dock.cameraNav')}
                 className="flex flex-wrap items-center gap-1"
               >
                 <IconButton
-                  label="Pan West"
+                  label={t('dock.panWest')}
                   onClick={() => onPan(-1, 0)}
                   icon={<ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
                 <IconButton
-                  label="Pan North"
+                  label={t('dock.panNorth')}
                   onClick={() => onPan(0, -1)}
                   icon={<ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
                 <IconButton
-                  label="Pan South"
+                  label={t('dock.panSouth')}
                   onClick={() => onPan(0, 1)}
                   icon={<ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
                 <IconButton
-                  label="Pan East"
+                  label={t('dock.panEast')}
                   onClick={() => onPan(1, 0)}
                   icon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
                 <IconButton
-                  label="Zoom In"
+                  label={t('dock.zoomIn')}
                   onClick={() => onZoom(-1)}
                   icon={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
                 <IconButton
-                  label="Zoom Out"
+                  label={t('dock.zoomOut')}
                   onClick={() => onZoom(1)}
                   icon={<Minus className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
                 <button
                   type="button"
                   onClick={() => onCyclePoem(-1)}
-                  aria-label="Previous poem"
+                  aria-label={t('dock.previousPoem')}
                   className="flex min-h-[44px] items-center gap-1 border border-line bg-surface px-2 text-xs font-medium text-ink transition-colors hover:border-accent active:translate-y-px md:min-h-[32px]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Prev</span>
+                  <span className="hidden sm:inline">{t('dock.previousPoem')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onCyclePoem(1)}
-                  aria-label="Next poem"
+                  aria-label={t('dock.nextPoem')}
                   className="flex min-h-[44px] items-center gap-1 border border-line bg-surface px-2 text-xs font-medium text-ink transition-colors hover:border-accent active:translate-y-px md:min-h-[32px]"
                 >
                   <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Next Poem</span>
+                  <span className="hidden sm:inline">{t('dock.nextPoem')}</span>
                 </button>
                 <IconButton
-                  label="Reset camera view"
+                  label={t('dock.resetCamera')}
                   onClick={onResetView}
                   icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
                 />
@@ -245,21 +245,33 @@ export function BottomDock({
             <div className="flex flex-wrap items-center gap-2">
               <ThinaiGlyph thinai={explorer.activeThinai} size={12} />
               <span className="font-medium text-ink">
-                {thinaiInfo.name} (<TamilText>{thinaiInfo.tamilName}</TamilText>)
+                {locale === 'ta' ? (
+                  <>
+                    <TamilText>{thinaiInfo.tamilName}</TamilText> ({thinaiInfo.name})
+                  </>
+                ) : (
+                  <>
+                    {thinaiInfo.name} (<TamilText>{thinaiInfo.tamilName}</TamilText>)
+                  </>
+                )}
               </span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{activeTimeLabel}</span>
               <span aria-hidden="true">·</span>
-              <span>Uripporuḷ: {thinaiInfo.uriporul}</span>
+              <span>{t('dock.uriporul')}: {thinaiInfo.uriporul}</span>
             </div>
             <div className="hidden text-xs text-ink-muted md:block">
               {explorer.viewMode === 'map'
                 ? explorer.era === 'early-sangam'
-                  ? 'Early Sangam Paleocoastline: Korkai bay shifted ~6 km west · Poompuhar shelf exposed east'
-                  : 'Modern Shoreline: Korkai stranded ~6 km inland · Poompuhar brick wharf submerged offshore'
+                  ? t('dock.summaryEarly')
+                  : t('dock.summaryModern')
                 : explorer.viewMode === 'graph'
-                  ? `Active Lens: ${explorer.lens.charAt(0).toUpperCase() + explorer.lens.slice(1)} · Non-color 3D silhouettes active`
-                  : 'WCAG 2.2 AA 2D Archive Table · Keyboard & screen-reader catalog'}
+                  ? t('dock.summaryGraph', {
+                      lens:
+                        lensOptions.find((option) => option.id === explorer.lens)
+                          ?.label ?? explorer.lens,
+                    })
+                  : t('dock.summaryTable')}
             </div>
           </div>
         </div>

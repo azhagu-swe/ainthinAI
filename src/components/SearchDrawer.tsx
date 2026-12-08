@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { GraphNodeType } from '../data/types';
 import { searchCorpus } from '../engine/bilingualSearch';
+import { useI18n } from '../i18n';
 import { TamilText } from './TamilText';
 import { ThinaiGlyph } from './ThinaiGlyph';
 import { Drawer } from './ui/Drawer';
@@ -12,15 +13,6 @@ interface SearchDrawerProps {
   onClose: () => void;
   onSelectNode: (nodeId: string) => void;
 }
-
-const FILTER_TABS: { id: GraphNodeType | 'all'; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'poem', label: 'Poems' },
-  { id: 'place', label: 'Places' },
-  { id: 'karupporul', label: 'Karupporuḷ' },
-  { id: 'poet', label: 'Poets' },
-  { id: 'patron', label: 'Patrons' },
-];
 
 const ENTITY_TYPES: GraphNodeType[] = [
   'poem',
@@ -40,10 +32,20 @@ const QUICK_QUERIES = [
 ];
 
 export function SearchDrawer({ onClose, onSelectNode }: SearchDrawerProps) {
+  const { t, tp } = useI18n();
   const [query, setQuery] = useState('');
   const [filterType, setFilterType] = useState<GraphNodeType | 'all'>('all');
   const inputRef = useRef<HTMLInputElement | null>(null);
   const resultRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const filterTabs: { id: GraphNodeType | 'all'; label: string }[] = [
+    { id: 'all', label: t('search.filterAll') },
+    { id: 'poem', label: t('search.filterPoem') },
+    { id: 'place', label: t('search.filterPlace') },
+    { id: 'karupporul', label: t('search.filterKaru') },
+    { id: 'poet', label: t('search.filterPoet') },
+    { id: 'patron', label: t('search.filterPatron') },
+  ];
 
   const results = useMemo(
     () => searchCorpus(query, filterType),
@@ -73,13 +75,13 @@ export function SearchDrawer({ onClose, onSelectNode }: SearchDrawerProps) {
   return (
     <Drawer
       id="drawer-search"
-      title="Bilingual Corpus Search"
-      subtitle="Intl.Segmenter Tamil tokenization · ISO-15919 diacritic folding"
+      title={t('search.title')}
+      subtitle={t('search.subtitle')}
       onClose={onClose}
     >
       <div className="border-b border-divider px-5 py-4">
         <label htmlFor="bilingual-search-input" className="sr-only">
-          Search Tamil verses, transliteration, places, or poets
+          {t('search.inputLabel')}
         </label>
         <div className="relative flex items-center">
           <Search
@@ -98,14 +100,14 @@ export function SearchDrawer({ onClose, onSelectNode }: SearchDrawerProps) {
                 focusResult(0);
               }
             }}
-            placeholder="Search தமிழ், kuṟiñci, Korkai, Kapilar..."
+            placeholder={t('search.placeholder')}
             autoFocus
             className="min-h-[44px] w-full border border-line-strong bg-surface pl-9 pr-3 text-sm text-ink transition-colors placeholder:text-ink-muted focus:border-accent"
           />
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-muted">
-          <span>Try:</span>
+          <span>{t('search.try')}</span>
           {QUICK_QUERIES.map((quick) => (
             <button
               key={quick}
@@ -119,12 +121,12 @@ export function SearchDrawer({ onClose, onSelectNode }: SearchDrawerProps) {
         </div>
 
         <SegmentedControl
-          ariaLabel="Filter results by entity type"
+          ariaLabel={t('search.filterGroup')}
           value={filterType}
           onChange={setFilterType}
           size="sm"
           className="mt-3"
-          items={FILTER_TABS.map((tab) => ({
+          items={filterTabs.map((tab) => ({
             ...tab,
             count: counts[tab.id],
           }))}
@@ -132,8 +134,8 @@ export function SearchDrawer({ onClose, onSelectNode }: SearchDrawerProps) {
 
         <p aria-live="polite" className="mt-2 text-xs text-ink-muted">
           {query.trim()
-            ? `${results.length} matching record${results.length === 1 ? '' : 's'}`
-            : `Showing ${results.length} suggested record${results.length === 1 ? '' : 's'}`}
+            ? tp('search.results', results.length)
+            : tp('search.suggestions', results.length)}
         </p>
       </div>
 
@@ -141,8 +143,8 @@ export function SearchDrawer({ onClose, onSelectNode }: SearchDrawerProps) {
         {results.length === 0 ? (
           <EmptyState
             icon={<Search className="h-4 w-4" aria-hidden="true" />}
-            title="No matching records found"
-            description="Try Tamil script, ISO-15919 transliteration without diacritics (e.g. kurinci), or a Sangam place name."
+            title={t('search.emptyTitle')}
+            description={t('search.emptyDescription')}
           />
         ) : (
           results.map(({ doc, matchedTokens }, index) => (

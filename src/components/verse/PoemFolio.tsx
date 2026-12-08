@@ -13,6 +13,7 @@ import {
   TOLKAPPIYAM_MATRIX,
 } from '../../data/tolkappiyamMatrix';
 import type { GraphLens, LintDiagnostic, ViewMode } from '../../data/types';
+import { useI18n } from '../../i18n';
 import { TamilText } from '../TamilText';
 export function PoemFolioBody({
   poemId,
@@ -27,6 +28,7 @@ export function PoemFolioBody({
   onChangeLens: (lens: GraphLens) => void;
   diagnostics: LintDiagnostic[];
 }) {
+  const { t } = useI18n();
   const poem = POEM_MAP[poemId];
   if (!poem) return null;
 
@@ -51,7 +53,7 @@ export function PoemFolioBody({
           className="flex min-h-[36px] items-center gap-1.5 border border-line-strong bg-surface px-3 text-xs font-medium text-ink hover:border-accent"
         >
           <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Frame Region on 3D Map</span>
+          <span>{t('folio.frameRegion')}</span>
         </button>
         <button
           type="button"
@@ -63,7 +65,7 @@ export function PoemFolioBody({
           className="flex min-h-[36px] items-center gap-1.5 border border-line-strong bg-surface px-3 text-xs font-medium text-ink hover:border-accent"
         >
           <Network className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Inspect Connections</span>
+          <span>{t('folio.inspectConnections')}</span>
         </button>
       </div>
 
@@ -86,7 +88,7 @@ export function PoemFolioBody({
       {/* Plain-Prose English Rendering (CC BY 4.0) */}
       <section aria-label="English translation">
         <h3 className="text-xs font-semibold text-ink-muted">
-          English Rendering
+          {t('folio.englishRendering')}
         </h3>
         <p className="mt-1.5 text-[15px] leading-relaxed text-ink">
           {poem.translation}
@@ -140,7 +142,7 @@ export function PoemFolioBody({
       {/* Mutalporul, Karupporul, Uripporul Matrix */}
       <section className="border-t border-divider pt-4">
         <h3 className="text-xs font-semibold text-ink-muted">
-          Tolkāppiyam Poetic Structure
+          {t('folio.poeticStructure')}
         </h3>
         <dl className="mt-2 divide-y divide-divider border-y border-divider text-xs">
           <div className="flex justify-between gap-4 py-2">
@@ -197,7 +199,7 @@ export function PoemFolioBody({
           {poem.ullurai && (
             <div className="border border-line bg-surface p-3.5">
               <div className="text-xs font-semibold text-ink">
-                Uḷḷuṟai Uvamam ({poem.ullurai.subtype})
+                {t('folio.ulluraiTitle')} ({poem.ullurai.subtype})
               </div>
               <p className="mt-1 text-xs leading-relaxed text-ink">
                 {poem.ullurai.impliedMeaning}
@@ -221,7 +223,7 @@ export function PoemFolioBody({
           {poem.iraicchi && (
             <div className="border border-line bg-surface p-3.5">
               <div className="text-xs font-semibold text-ink">
-                Iṟaicchi (Suggestive Ecological Resonance · Poruḷiyal 35)
+                {t('folio.iraicchiTitle')} (Poruḷiyal 35)
               </div>
               <p className="mt-1 text-xs text-ink-muted">
                 Cue: {poem.iraicchi.ecologicalCue}
@@ -237,7 +239,7 @@ export function PoemFolioBody({
       {/* Strict Textual Provenance: Attested Places vs Archetypal Camera Anchor */}
       <section className="border-t border-divider pt-4">
         <h3 className="text-xs font-semibold text-ink-muted">
-          Geographic & Licensing Provenance
+          {t('folio.provenance')}
         </h3>
         <dl className="mt-2 space-y-2 text-xs">
           <div className="flex flex-col gap-1">
@@ -286,7 +288,7 @@ export function PoemFolioBody({
       {poem.resonatesWith.length > 0 && (
         <section className="border-t border-divider pt-4">
           <h3 className="text-xs font-semibold text-ink-muted">
-            Semantic & Ecological Resonance
+            {t('folio.resonance')}
           </h3>
           <div className="mt-2 divide-y divide-divider border-t border-divider">
             {poem.resonatesWith.map((res) => {
